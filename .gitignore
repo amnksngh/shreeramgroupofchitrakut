@@ -216,3 +216,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Bhoomi local state
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+.env
+*.db
+
+.env.*
+!.env.example
+backups/
+artifacts/
+*.tar.gz
+
+*.db-*
+*.sqlite*
+deploy/THIS-MACHINE.md

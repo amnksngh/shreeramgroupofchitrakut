@@ -1,0 +1,16 @@
+[Unit]
+Description=Bhoomi temporary sandbox application
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/amnksngh/Projects/bhoomi
+EnvironmentFile=/home/amnksngh/.config/bhoomi-sandbox/environment
+ExecStart=/home/amnksngh/Projects/bhoomi/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,65 @@
+# Run from the project root with the explicit environment file; see CLOUDFLARE.md.
+name: bhoomi-${APP_ENV:?Choose sandbox or production}
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: bhoomi:${APP_ENV:?Choose sandbox or production}
+    environment:
+      APP_ENV: ${APP_ENV:?Choose sandbox or production}
+      APP_ORIGIN: https://shreeramgroupofchitrakut.com
+      DEMO_MODE: "false"
+      COOKIE_SECURE: "true"
+      DATABASE_PATH: /data/bhoomi.db
+      BOOTSTRAP_EMAIL: ${BOOTSTRAP_EMAIL:?Set the owner login email}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:?Generate a private bootstrap password}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SSL: ${SMTP_SSL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes:
+      - data:/data
+    # No host port: the tunnel is the only HTTP entrance.
+    expose:
+      - "8000"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  tunnel:
+    image: ${CLOUDFLARED_IMAGE:?Set a tested cloudflare/cloudflared image tag or digest}
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Enter the dedicated tunnel token}
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  data:
+    name: bhoomi-${APP_ENV:?Choose sandbox or production}-data

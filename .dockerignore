@@ -1,0 +1,12 @@
+.venv
+.git
+data
+.env
+__pycache__
+.pytest_cache
+
+.env.*
+!.env.example
+backups/
+artifacts/
+*.tar.gz
